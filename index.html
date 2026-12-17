@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stuck — a sticky note for your Mac</title>
+  <meta name="description" content="Stuck 1.1 is a native macOS sticky-note to-do list. Apple Silicon and Intel. Not a phone app.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://stuck.athalye.in/">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:title" content="Stuck 1.1 for Mac">
+  <meta property="og:description" content="Stuck 1.1 — a sticky-note to-do that stays on your Mac. Apple Silicon and Intel. macOS 14 or later.">
+  <meta property="og:image" content="https://stuck.athalye.in/og.jpg">
+  <meta property="og:url" content="https://stuck.athalye.in/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #161410;
+      --mute: #5c564c;
+      --line: #eceae4;
+      --paper: #fff;
+      --yellow: #f3d34a;
+      --yellow-deep: #e2bd14;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body { margin: 0; background: var(--paper); }
+    body {
+      color: var(--ink);
+      font-family: "Schibsted Grotesk", "SF Pro Text", system-ui, sans-serif;
+    }
+    a { color: inherit; }
+
+    .nav {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      width: min(1080px, calc(100% - 32px));
+      margin: 16px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 10px 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow:
+        0 10px 30px rgba(20, 16, 8, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .word {
+      font-family: Fraunces, serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .nav-dl {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--yellow);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .nav-dl:hover { background: var(--yellow-deep); color: #fff; }
+
+    .hero {
+      position: relative;
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 120px 0 100px;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      right: -8%;
+      top: 40px;
+      width: min(520px, 70vw);
+      height: min(520px, 70vw);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, var(--yellow) 0%, rgba(243, 211, 74, 0.35) 46%, transparent 70%);
+      pointer-events: none;
+    }
+    .kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mute);
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-family: Fraunces, serif;
+      font-optical-sizing: auto;
+      font-size: clamp(52px, 9vw, 92px);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 0.92;
+      margin: 0 0 22px;
+      max-width: min(9.5ch, 100%);
+    }
+    .lede {
+      font-size: 20px;
+      line-height: 1.45;
+      max-width: 34ch;
+      margin: 0 0 32px;
+      color: var(--mute);
+    }
+    .dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 0 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow:
+        0 14px 40px rgba(20, 16, 8, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 1;
+    }
+    .dl:hover { background: rgba(255, 255, 255, 0.5); }
+    .dl b {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow-deep);
+    }
+    .meta {
+      margin: 18px 0 0;
+      font-size: 14px;
+      color: var(--mute);
+      max-width: 42ch;
+      line-height: 1.5;
+    }
+    .meta strong { color: var(--ink); font-weight: 600; }
+
+    section.block {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 88px 0;
+      border-top: 1px solid var(--line);
+    }
+    section.block h2 {
+      font-family: Fraunces, serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
+    }
+    section.block p {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--mute);
+      max-width: 54ch;
+      margin: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 36px;
+    }
+    .card {
+      padding: 28px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(243, 211, 74, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .card p { font-size: 15px; max-width: none; }
+
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 28px 0 0;
+      max-width: 560px;
+    }
+    .steps li {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .steps li:last-child { border-bottom: 1px solid var(--line); }
+    .n {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+    }
+
+    .warn {
+      margin-top: 28px;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: rgba(243, 211, 74, 0.18);
+      max-width: 62ch;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .end {
+      padding-bottom: 140px;
+    }
+
+    @media (max-width: 760px) {
+      .nav { width: calc(100% - 20px); top: 10px; }
+      .nav-dl { display: none; }
+      .hero { padding: 64px 0 56px; }
+      h1 { font-size: 36px; max-width: 8ch; }
+      .grid { grid-template-columns: 1fr; }
+      section.block { padding: 64px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" id="nav">
+    <a class="word" href="./">Stuck</a>
+    <a class="nav-dl" href="Stuck.dmg">Download 1.1</a>
+  </nav>
+
+  <header class="hero">
+    <div class="blob" aria-hidden="true"></div>
+    <p class="kicker">Version 1.1 · native Mac app · not for iPhone or iPad</p>
+    <h1>The list that stays on the glass.</h1>
+    <p class="lede">A to-do sticky that sits on top of every window. Yours, on this Mac.</p>
+    <a class="dl" id="download" href="Stuck.dmg">
+      <b></b>
+      Download 1.1 for Mac
+    </a>
+    <p class="meta">
+      Stuck 1.1. One installer for <strong>Apple Silicon</strong> and <strong>Intel</strong> Macs.
+      macOS 14 Sonoma or later. This is not a mobile app.
+    </p>
+  </header>
+
+  <section class="block">
+    <h2>Always in front</h2>
+    <p>Stuck floats as a yellow note on your desktop. Drag it by the tape at the top. Unpin it from the corner if you want it to sit with other windows. A menu-bar extra shows, hides, or quits.</p>
+  </section>
+
+  <section class="block">
+    <h2>Write it. Class it. Tick it.</h2>
+    <p>Open items stay at the top. The class bar runs Auto, then A–Z. Keywords can assign a class for you. Right-click to edit or move something. Delete mode lets you swipe or ⌘-select a pile and throw it out.</p>
+    <div class="grid">
+      <article class="card" data-glass>
+        <h3>Greeting</h3>
+        <p>Each day uses the first name from your Mac login, or a name you type in Settings.</p>
+      </article>
+      <article class="card" data-glass>
+        <h3>Local only</h3>
+        <p>The list lives on your computer. Nothing syncs to iCloud or a server.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Urgency, deadlines, alarms</h2>
+    <p>Green, yellow, red — or ! / !! / !!! if you want colorblind marks. A deadline can escalate the color on its own. No deadline: green becomes yellow after two days. Optional alarms fire when a date arrives.</p>
+    <div class="grid">
+      <article class="card" data-glass>
+        <h3>Your colors</h3>
+        <p>Pick the three urgency colors from a color picker, or type a hex value.</p>
+      </article>
+      <article class="card" data-glass>
+        <h3>Advanced mode</h3>
+        <p>One switch turns on every extra and shows its settings. ⌘, opens the window.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Install</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><span>Open <code>Stuck.dmg</code>.</span></li>
+      <li><span class="n">2</span><span>Drag Stuck into Applications.</span></li>
+      <li><span class="n">3</span><span>Launch it. If macOS blocks it, Open Anyway.</span></li>
+    </ol>
+    <div class="warn">
+      Unsigned (no paid Apple developer account). The first open, go to
+      System Settings → Privacy &amp; Security → <strong>Open Anyway</strong>.
+    </div>
+  </section>
+
+  <section class="block end">
+    <h2>What you need</h2>
+    <p>Stuck 1.1. A Mac with Apple Silicon or Intel. macOS 14 Sonoma or later. About 5.5 MB. Not iPhone, not iPad, not a web app — the download is a native Mac installer.</p>
+  </section>
+
+  <script src="glass.js"></script>
+  <script>
+    liquidGlass.attach(document.getElementById("nav"), { bezel: 20, thickness: 70, scale: 0.7, radius: 999 });
+    liquidGlass.attach(document.getElementById("download"), { bezel: 16, thickness: 64, scale: 0.85, radius: 999 });
+    document.querySelectorAll("[data-glass]").forEach(function (el) {
+      liquidGlass.attach(el, { bezel: 22, thickness: 80, scale: 0.7 });
+    });
+  </script>
+</body>
+</html>
